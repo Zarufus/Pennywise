@@ -2,6 +2,10 @@
 
 Pennywise unterstützt Mitglieder der Geschäftsleitung im Microsoft-365-Alltag – in **Microsoft Teams** und in einer **Web-Oberfläche**. Die Assistentin arbeitet ausschliesslich mit den **eigenen Berechtigungen** der angemeldeten Person (delegierter Zugriff via Microsoft Graph) und führt Aktionen mit Aussenwirkung **nur nach ausdrücklicher Bestätigung** aus.
 
+![Web-Oberfläche: Tagesbriefing](docs/screenshots/chat.png)
+
+<sub>Beispieldaten fiktiv. Weitere Ansichten: [Anmeldung](docs/screenshots/login.png) · [Bestätigung vor Versand](docs/screenshots/bestaetigung.png)</sub>
+
 ## Funktionen (MVP)
 
 | Bereich | Beispiele | Werkzeuge |
