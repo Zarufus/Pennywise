@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "1.0.0",
+  "id": "${CLIENT_ID}",
+  "developer": {
+    "name": "${COMPANY_NAME}",
+    "websiteUrl": "https://${APP_HOST}",
+    "privacyUrl": "https://${APP_HOST}/",
+    "termsOfUseUrl": "https://${APP_HOST}/"
+  },
+  "name": { "short": "Pennywise", "full": "Pennywise – Persönliche Assistentin" },
+  "description": {
+    "short": "Persönliche KI-Assistentin für die Geschäftsleitung",
+    "full": "Tagesbriefing, Mail-Triage und Antwortentwürfe, Terminplanung und Sitzungsvorbereitung, Aufgaben und Dokumentsuche – mit Ihren eigenen Microsoft-365-Berechtigungen. Versand und Einladungen nur nach Ihrer Bestätigung."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#0F4C81",
+  "bots": [
+    {
+      "botId": "${CLIENT_ID}",
+      "scopes": ["personal"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["personal"],
+          "commands": [
+            { "title": "Was steht heute an?", "description": "Tagesbriefing mit Terminen, Mails und Aufgaben" },
+            { "title": "Welche Mails brauchen meine Antwort?", "description": "Mail-Triage mit Antwortvorschlägen" },
+            { "title": "Bereite mich auf meinen nächsten Termin vor", "description": "Sitzungsvorbereitung" },
+            { "title": "neu", "description": "Neues Gespräch starten" },
+            { "title": "hilfe", "description": "Was kann Pennywise?" }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": ["identity"],
+  "validDomains": ["${APP_HOST}", "token.botframework.com"],
+  "webApplicationInfo": {
+    "id": "${CLIENT_ID}",
+    "resource": "api://botid-${CLIENT_ID}"
+  }
+}

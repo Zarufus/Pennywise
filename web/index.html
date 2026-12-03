@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pennywise – Persönliche Assistentin</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">Pennywise <span>Persönliche Assistentin</span></div>
+      <div class="user"><span id="user-name"></span><button id="btn-new" class="secondary" hidden>Neues Gespräch</button><button id="btn-logout" class="secondary" hidden>Abmelden</button></div>
+    </header>
+    <main>
+      <section id="login" hidden>
+        <p>Bitte melden Sie sich mit Ihrem Firmenkonto an.</p>
+        <button id="btn-login">Anmelden</button>
+      </section>
+      <section id="chat" hidden>
+        <div id="quick">
+          <button data-q="Was steht heute an?">Tagesbriefing</button>
+          <button data-q="Welche E-Mails brauchen heute meine Antwort?">Mails priorisieren</button>
+          <button data-q="Bereite mich auf meinen nächsten Termin vor.">Nächster Termin</button>
+          <button data-q="Welche Aufgaben sind diese Woche fällig?">Aufgaben</button>
+        </div>
+        <div id="messages" aria-live="polite"></div>
+        <form id="composer">
+          <textarea id="input" rows="2" placeholder="Nachricht an Pennywise … (Enter = senden, Shift+Enter = neue Zeile)" required></textarea>
+          <button type="submit" id="btn-send">Senden</button>
+        </form>
+        <p class="disclaimer">KI-generierte Inhalte können fehlerhaft sein. Bitte vor Verwendung prüfen. Weisung zur Nutzung generativer KI beachten.</p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
