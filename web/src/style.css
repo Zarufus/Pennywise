@@ -27,3 +27,20 @@ button.secondary { background:transparent; border:1px solid rgba(255,255,255,.6)
 button:disabled { opacity:.5; cursor:wait; }
 .disclaimer { color:var(--muted); font-size:12px; text-align:center; margin:8px 0 0; }
 .typing { color:var(--muted); font-style:italic; }
+.draft { align-self:stretch; background:var(--card); border:1px solid #f0c36d; border-left:4px solid #f0c36d; border-radius:10px; padding:14px 16px; }
+.draft-title { font-weight:600; margin-bottom:10px; }
+.draft-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.draft-grid.single { grid-template-columns:1fr; }
+@media (max-width: 760px) { .draft-grid { grid-template-columns:1fr; } }
+.draft .mail { border:1px solid var(--border); border-radius:8px; padding:10px 12px; min-width:0; display:flex; flex-direction:column; }
+.draft .mail.reply { background:#f2f7fc; border-color:#b9d1ea; }
+.draft h4 { margin:0 0 6px; font-size:14px; color:var(--accent); }
+.draft .original h4 { color:var(--muted); }
+.draft .meta { font-size:13px; color:var(--text); overflow-wrap:anywhere; }
+.draft .meta span { display:inline-block; min-width:64px; color:var(--muted); }
+.draft .body { white-space:pre-wrap; overflow-wrap:anywhere; margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:14px; line-height:1.5; max-height:340px; overflow-y:auto; }
+.draft .note { color:var(--muted); font-size:12px; margin-top:8px; }
+.draft .buttons { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center; }
+.draft button.ok { background:var(--ok); } .draft button.no { background:var(--warn); }
+a.button { display:inline-block; padding:8px 14px; border-radius:6px; text-decoration:none; font-size:inherit; }
+a.button.secondary-dark { border:1px solid var(--accent); color:var(--accent); background:#fff; }

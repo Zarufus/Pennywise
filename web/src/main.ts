@@ -1,5 +1,6 @@
 import { PublicClientApplication, InteractionRequiredAuthError, type AccountInfo } from "@azure/msal-browser";
 import { renderMarkdown, escapeHtml } from "./markdown";
+import { draftPreviewHtml, type DraftPreview } from "./drafts";
 
 interface PublicConfig { clientId: string; tenantId: string; scope: string }
 interface PendingAction { id: string; summary: string }
@@ -89,6 +90,27 @@ function addAction(a: PendingAction) {
   messages.scrollTop = messages.scrollHeight;
 }
 
+function addDraft(d: DraftPreview) {
+  const div = document.createElement("div");
+  div.className = "draft";
+  div.innerHTML = draftPreviewHtml(d);
+  const buttons = Array.from(div.querySelectorAll<HTMLButtonElement>("button[data-act]"));
+  for (const b of buttons) {
+    b.onclick = async () => {
+      buttons.forEach((x) => (x.disabled = true));
+      const box = div.querySelector(".buttons")!;
+      try {
+        const r = await api<{ text: string }>(`/actions/${b.dataset.act}`, { actionId: d.sendActionId });
+        box.innerHTML = escapeHtml(r.text);
+      } catch (e) {
+        box.innerHTML = escapeHtml(String((e as Error).message));
+      }
+    };
+  }
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
 async function send(text: string) {
   if (!text.trim()) return;
   addMessage("user", text);
@@ -97,9 +119,10 @@ async function send(text: string) {
   const typing = addMessage("system", "Pennywise arbeitet …");
   typing.classList.add("typing");
   try {
-    const r = await api<{ text: string; pendingActions: PendingAction[] }>("/chat", { sessionId, text });
+    const r = await api<{ text: string; pendingActions: PendingAction[]; drafts: DraftPreview[] }>("/chat", { sessionId, text });
     typing.remove();
     addMessage("assistant", r.text);
+    (r.drafts ?? []).forEach(addDraft);
     r.pendingActions.forEach(addAction);
   } catch (e) {
     typing.remove();

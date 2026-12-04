@@ -4,14 +4,14 @@ Pennywise unterstützt Mitglieder der Geschäftsleitung im Microsoft-365-Alltag 
 
 ![Web-Oberfläche: Tagesbriefing](docs/screenshots/chat.png)
 
-<sub>Beispieldaten fiktiv. Weitere Ansichten: [Anmeldung](docs/screenshots/login.png) · [Bestätigung vor Versand](docs/screenshots/bestaetigung.png)</sub>
+<sub>Beispieldaten fiktiv. Weitere Ansichten: [Antwortvorschlag mit Anfrage](docs/screenshots/antwortvorschlag.png) · [Anmeldung](docs/screenshots/login.png) · [Bestätigung vor Versand](docs/screenshots/bestaetigung.png)</sub>
 
 ## Funktionen (MVP)
 
 | Bereich | Beispiele | Werkzeuge |
 |---|---|---|
 | **Tagesbriefing** | «Was steht heute an?» – Termine, ungelesene Mails (Mo: seit Freitag), offene Aufgaben, priorisiert | `daily_briefing` |
-| **Mail-Triage & Entwürfe** | «Welche Mails brauchen meine Antwort?», «Entwirf eine Antwort an …» | `list_mails`, `search_mails`, `get_mail`, `create_reply_draft`, `create_draft`, `send_draft`* |
+| **Mail-Triage & Entwürfe** | «Welche Mails brauchen meine Antwort?», «Entwirf eine Antwort an …» – Anfrage und Antwortvorschlag werden nebeneinander angezeigt, mit *Senden*, *In Outlook bearbeiten*, *Entwurf löschen* | `list_mails`, `search_mails`, `get_mail`, `create_reply_draft`, `create_draft`, `delete_draft`, `send_draft`* |
 | **Kalender & Sitzungsvorbereitung** | «Finde nächste Woche 60 Min. mit …», «Bereite mich auf das 14-Uhr-Meeting vor» | `get_calendar`, `get_event`, `find_meeting_times`, `create_event`*, `prepare_meeting` |
 | **Aufgaben & Dokumente** | «Erinnere mich Freitag an …», «Wo ist die aktuelle Strategiepräsentation?» | `list_tasks`, `create_task`, `search_documents` |
 

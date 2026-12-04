@@ -110,6 +110,7 @@ export const createReplyDraft = defineTool({
     const draft = await ctx.graph.post(`/me/messages/${encodeURIComponent(messageId)}/${action}`, { comment: replyText });
     return { entwurfErstellt: true, draftId: draft.id, betreff: draft.subject, link: draft.webLink };
   },
+  producesDraft: (out, input) => (out?.draftId ? { draftId: out.draftId, originalId: input.messageId } : undefined),
 });
 
 export const createDraft = defineTool({
@@ -131,6 +132,7 @@ export const createDraft = defineTool({
     });
     return { entwurfErstellt: true, draftId: draft.id, link: draft.webLink };
   },
+  producesDraft: (out) => (out?.draftId ? { draftId: out.draftId } : undefined),
 });
 
 export const sendDraft = defineTool({
@@ -140,14 +142,43 @@ export const sendDraft = defineTool({
   risk: "confirm",
   schema: z.object({
     draftId: z.string().min(1),
-    summary: z.string().max(500).describe("Kurze Beschreibung für die Bestätigung: Empfänger und Betreff"),
+    summary: z.string().max(500).optional().describe("Kurze Beschreibung: Empfänger und Betreff"),
+    /** Wird vom Server gesetzt: Stand des Entwurfs, den die Person in der Vorschau gesehen hat */
+    expectedLastModified: z.string().optional(),
   }),
-  describe: (i) => `E-Mail-Entwurf versenden: ${i.summary}`,
-  async run({ draftId }, ctx) {
+  describe: (i) => `E-Mail-Entwurf versenden: ${i.summary ?? i.draftId}`,
+  sendsDraft: (i) => i.draftId,
+  async run({ draftId, expectedLastModified }, ctx) {
     // Vor dem Versand den aktuellen Stand des Entwurfs verifizieren (er könnte in Outlook verändert worden sein)
-    const d = await ctx.graph.get(`/me/messages/${encodeURIComponent(draftId)}`, { $select: "isDraft,subject,toRecipients" });
+    const d = await ctx.graph.get(`/me/messages/${encodeURIComponent(draftId)}`, {
+      $select: "isDraft,subject,toRecipients,lastModifiedDateTime",
+    });
     if (!d.isDraft) throw new Error("Die Nachricht ist kein Entwurf (mehr).");
+    if (expectedLastModified && d.lastModifiedDateTime !== expectedLastModified) {
+      throw new Error(
+        "Der Entwurf wurde seit der Vorschau verändert und daher NICHT gesendet. Bitte in Outlook prüfen und senden oder eine neue Vorschau anfordern.",
+      );
+    }
     await ctx.graph.post(`/me/messages/${encodeURIComponent(draftId)}/send`);
     return { versendet: true, betreff: d.subject, an: (d.toRecipients ?? []).map(addr) };
   },
 });
+
+export const deleteDraft = defineTool({
+  name: "delete_draft",
+  description:
+    "Löscht einen Entwurf (nur Entwürfe, keine empfangenen oder gesendeten Mails). Verwenden, wenn ein Entwurf auf Wunsch der Person überarbeitet und neu erstellt wurde.",
+  risk: "write-safe",
+  schema: z.object({ draftId: z.string().min(1) }),
+  async run({ draftId }, ctx) {
+    await deleteDraftById(ctx, draftId);
+    return { geloescht: true };
+  },
+});
+
+/** Löscht nur, wenn es sich (noch) um einen Entwurf handelt. */
+export async function deleteDraftById(ctx: Pick<ToolContext, "graph">, draftId: string) {
+  const d = await ctx.graph.get(`/me/messages/${encodeURIComponent(draftId)}`, { $select: "isDraft" });
+  if (!d.isDraft) throw new Error("Nur Entwürfe können gelöscht werden.");
+  await ctx.graph.delete(`/me/messages/${encodeURIComponent(draftId)}`);
+}

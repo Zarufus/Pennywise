@@ -47,6 +47,10 @@ export class GraphClient {
     return this.request<T>("PATCH", path, body);
   }
 
+  delete(path: string) {
+    return this.request<void>("DELETE", path);
+  }
+
   private async request<T>(
     method: string,
     path: string,

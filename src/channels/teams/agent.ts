@@ -2,9 +2,9 @@ import { AgentApplication, CardFactory, MemoryStorage, MessageFactory, TurnState
 import { ActivityTypes } from "@microsoft/agents-activity";
 import type { AppConfig } from "../../config.js";
 import type { Assistant } from "../../core/assistant.js";
-import type { PendingAction, UserIdentity } from "../../core/types.js";
+import type { AssistantReply, UserIdentity } from "../../core/types.js";
 import { GraphClient } from "../../graph/graphClient.js";
-import { confirmationCard } from "./cards.js";
+import { confirmationCard, draftCard } from "./cards.js";
 
 const AUTH_HANDLER = "graph";
 
@@ -15,7 +15,7 @@ export const WELCOME =
   "- **«Welche Mails brauchen meine Antwort?»** und Antwortentwürfe erstellen\n" +
   "- **«Finde nächste Woche 60 Minuten mit anna.muster@firma.ch»**\n" +
   "- **«Suche die aktuelle Strategiepräsentation»** / **«Erinnere mich Freitag an …»**\n\n" +
-  "E-Mails versende und Einladungen verschicke ich nur nach Ihrer Bestätigung. Mit **«neu»** starten Sie ein neues Gespräch.";
+  "Bei Antwortvorschlägen sehen Sie die Anfrage und meinen Entwurf nebeneinander. E-Mails versende und Einladungen verschicke ich nur nach Ihrer Bestätigung. Mit **«neu»** starten Sie ein neues Gespräch.";
 
 /**
  * Teams-Kanal auf Basis des Microsoft 365 Agents SDK.
@@ -54,7 +54,9 @@ export function createTeamsAgent(assistant: Assistant, cfg: AppConfig) {
         const msg =
           value.pennywiseAction === "confirm"
             ? await assistant.confirm(user, value.id, graph)
-            : assistant.reject(user, value.id);
+            : value.pennywiseAction === "discard"
+              ? await assistant.discardDraft(user, value.id, graph)
+              : assistant.reject(user, value.id);
         await context.sendActivity(MessageFactory.text(msg));
         return;
       }
@@ -73,7 +75,7 @@ export function createTeamsAgent(assistant: Assistant, cfg: AppConfig) {
 
       const reply = await assistant.chat({ user, conversationId, text, graph });
       await context.sendActivity(MessageFactory.text(reply.text));
-      await sendConfirmations(context, reply.pendingActions);
+      await sendCards(context, reply);
     },
     [AUTH_HANDLER],
   );
@@ -99,8 +101,11 @@ async function graphFor(app: AgentApplication<TurnState>, context: TurnContext, 
   return new GraphClient({ getToken: async () => token, timezone: cfg.TIMEZONE });
 }
 
-async function sendConfirmations(context: TurnContext, actions: PendingAction[]) {
-  for (const a of actions) {
+async function sendCards(context: TurnContext, reply: AssistantReply) {
+  for (const d of reply.drafts) {
+    await context.sendActivity(MessageFactory.attachment(CardFactory.adaptiveCard(draftCard(d))));
+  }
+  for (const a of reply.pendingActions) {
     await context.sendActivity(MessageFactory.attachment(CardFactory.adaptiveCard(confirmationCard(a))));
   }
 }

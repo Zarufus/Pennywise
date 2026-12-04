@@ -57,6 +57,7 @@ export function createWebRouter(assistant: Assistant, cfg: AppConfig, validator:
       res.json({
         text: reply.text,
         pendingActions: reply.pendingActions.map((a) => ({ id: a.id, summary: a.summary })),
+        drafts: reply.drafts,
       });
     } catch (err) {
       next(err);
@@ -75,6 +76,16 @@ export function createWebRouter(assistant: Assistant, cfg: AppConfig, validator:
     if (!body.success) return res.status(400).json({ error: "Ungültige Anfrage" });
     try {
       res.json({ text: await assistant.confirm(req.user!, body.data.actionId, graphFor(req)) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  r.post("/actions/discard", async (req: AuthedRequest, res, next) => {
+    const body = actionBody.safeParse(req.body);
+    if (!body.success) return res.status(400).json({ error: "Ungültige Anfrage" });
+    try {
+      res.json({ text: await assistant.discardDraft(req.user!, body.data.actionId, graphFor(req)) });
     } catch (err) {
       next(err);
     }

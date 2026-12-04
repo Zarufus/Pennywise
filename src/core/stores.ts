@@ -41,13 +41,13 @@ export class ConversationStore {
 }
 
 export class PendingActionStore {
-  private readonly items = new Map<string, PendingAction & { conversationKey: string }>();
+  private readonly items = new Map<string, PendingAction & { conversationKey: string; ttlMs: number }>();
 
-  constructor(private readonly ttlMs = 15 * 60_000) {}
+  constructor(private readonly defaultTtlMs = 15 * 60_000) {}
 
-  add(a: Omit<PendingAction, "id" | "createdAt">, conversationKey: string): PendingAction {
+  add(a: Omit<PendingAction, "id" | "createdAt">, conversationKey: string, ttlMs = this.defaultTtlMs): PendingAction {
     const action: PendingAction = { ...a, id: randomUUID(), createdAt: Date.now() };
-    this.items.set(action.id, { ...action, conversationKey });
+    this.items.set(action.id, { ...action, conversationKey, ttlMs });
     return action;
   }
 
@@ -56,7 +56,7 @@ export class PendingActionStore {
     const a = this.items.get(id);
     if (!a || a.userOid !== userOid) return undefined;
     this.items.delete(id);
-    if (Date.now() - a.createdAt > this.ttlMs) return undefined;
+    if (Date.now() - a.createdAt > a.ttlMs) return undefined;
     return a;
   }
 }

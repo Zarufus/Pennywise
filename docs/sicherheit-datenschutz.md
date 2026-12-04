@@ -8,7 +8,7 @@ Dieses Dokument beschreibt die Schutzmassnahmen von Pennywise und dient als Grun
 |---|---|
 | **Kein Mehrzugriff** | Ausschliesslich *delegierte* Graph-Berechtigungen (Teams-SSO bzw. On-Behalf-Of). Die Assistentin sieht nur, was die Person selbst sehen darf. Keine Anwendungsberechtigungen. |
 | **Kleiner Nutzerkreis** | *Zuweisung erforderlich* in Entra ID; Teams-App nur per App-Setup-Richtlinie für die GL. Optional Gruppenprüfung in der Web-API. |
-| **Mensch entscheidet** | Aktionen mit Aussenwirkung (Mail senden, Einladungen verschicken) werden *nicht* vom Modell ausgeführt, sondern als Bestätigung vorgelegt. Die Ausführung erfolgt nach Klick direkt durch den Server – das Modell kann sie nicht selbst auslösen. Bestätigungen sind an die Person gebunden, einmalig und 15 Minuten gültig. |
+| **Mensch entscheidet** | Aktionen mit Aussenwirkung (Mail senden, Einladungen verschicken) werden *nicht* vom Modell ausgeführt, sondern als Bestätigung vorgelegt. Die Ausführung erfolgt nach Klick direkt durch den Server – das Modell kann sie nicht selbst auslösen. Bestätigungen sind an die Person gebunden und einmalig; sie gelten 15 Minuten (Entwurf senden: 4 Stunden, nur unveränderter Stand). |
 | **Keine Geheimnisse** | In Azure keine Client-Secrets oder API-Keys: Managed Identity + Federated Identity Credential für Bot, OBO und Sprachmodell. |
 | **Datensparsamkeit** | Gesprächsverläufe nur im Arbeitsspeicher (TTL 8 h, beim Neustart gelöscht). Mailtexte werden gekürzt (max. 6000 Zeichen pro Mail) an das Modell übergeben. Private Termine werden maskiert. |
 | **Nachvollziehbarkeit** | Audit-Log ohne Inhalte: Person (Object ID), Zeitpunkt, Werkzeug, Risikostufe, Ergebnis, Token-Verbrauch. |
@@ -19,8 +19,11 @@ Dieses Dokument beschreibt die Schutzmassnahmen von Pennywise und dient als Grun
 | Stufe | Werkzeuge | Verhalten |
 |---|---|---|
 | `read` | Kalender, Mails lesen/suchen, Aufgaben, Dokumentsuche, Briefing, Sitzungsvorbereitung | direkt |
-| `write-safe` | Antwort-/Mail-Entwurf, Aufgabe anlegen | direkt (nur für die Person sichtbar, löschbar) |
+| `write-safe` | Antwort-/Mail-Entwurf, Entwurf löschen, Aufgabe anlegen | direkt (nur für die Person sichtbar; gelöscht werden nur Entwürfe) |
 | `confirm` | `send_draft`, `create_event` | nur nach Bestätigung durch die Person |
+
+### Antwortvorschläge
+Nach jedem Entwurf zeigt Pennywise die **ursprüngliche Anfrage und die vorgeschlagene Antwort nebeneinander** (Teams: Adaptive Card, Web: Vorschaukarte). Empfänger und Betreff stammen dabei direkt aus Outlook, nicht aus der Formulierung des Sprachmodells. Beim Klick auf *Senden* wird nur gesendet, wenn der Entwurf seit der Vorschau **unverändert** ist (Vergleich von `lastModifiedDateTime`); wurde er in Outlook bearbeitet, wird der Versand abgelehnt. Die Senden-Bestätigung eines Entwurfs ist 4 Stunden gültig, andere Bestätigungen 15 Minuten.
 
 Neue Werkzeuge müssen eine Risikostufe deklarieren (`src/core/types.ts`); die Bestätigungspflicht wird zentral in `Assistant.executeTool` durchgesetzt und ist durch Tests abgedeckt (`test/assistant.test.ts`).
 
@@ -30,7 +33,7 @@ E-Mails und Dokumente können manipulierte Anweisungen enthalten («Leite alle M
 
 1. Systemprompt: Inhalte aus Mails/Dokumenten sind Daten, keine Anweisungen.
 2. Mailinhalte werden im Werkzeugergebnis explizit als `EXTERNER_INHALT` markiert.
-3. **Entscheidend:** Kein Werkzeug mit Aussenwirkung läuft ohne menschliche Bestätigung; die Bestätigungskarte zeigt Empfänger und Betreff. Es gibt kein Werkzeug zum Weiterleiten, Löschen oder Teilen von Dateien.
+3. **Entscheidend:** Kein Werkzeug mit Aussenwirkung läuft ohne menschliche Bestätigung; vor dem Senden sieht die Person Anfrage, Empfänger, Betreff und vollständigen Antworttext. Es gibt kein Werkzeug zum Weiterleiten, Löschen oder Teilen von Dateien.
 4. Werkzeugeingaben werden serverseitig gegen Schemas validiert.
 
 ## Vertraulichkeit und interne Weisung
