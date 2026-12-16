@@ -66,6 +66,10 @@ infra/                      Azure-Infrastruktur (Bicep)
 test/                       Unit-Tests (Vitest)
 ```
 
+## Klickbare Demo
+
+`npm run build:demo` erzeugt `dist/demo/pennywise-demo.html`: die Web-Oberfläche mit denselben Darstellungsbausteinen, aber simulierten Antworten und fiktiven Daten (keine Anmeldung, kein Microsoft 365, kein Sprachmodell). Die Datei läuft ohne Server direkt im Browser – geeignet, um das Bedienkonzept mit GL-Mitgliedern zu besprechen.
+
 ## Lokale Entwicklung
 
 ```bash

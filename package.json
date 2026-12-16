@@ -16,7 +16,8 @@
     "start": "node dist/server/index.js",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p web/tsconfig.json",
     "test": "vitest run",
-    "package:teams": "node appPackage/build.mjs"
+    "package:teams": "node appPackage/build.mjs",
+    "build:demo": "vite build --config demo/vite.config.ts && node demo/inline.mjs"
   },
   "dependencies": {
     "@anthropic-ai/foundry-sdk": "^1.1.1",
