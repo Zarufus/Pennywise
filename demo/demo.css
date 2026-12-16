@@ -1,0 +1,9 @@
+@import "../web/src/style.css";
+:root { color-scheme: light; }
+.demo-banner { background:#fff3cd; color:#5c4400; font-size:13px; text-align:center; padding:6px 12px; border-bottom:1px solid #f0c36d; }
+.demo-hint { color:var(--muted); font-size:14px; }
+.toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1d2330; color:#fff; padding:10px 16px; border-radius:8px; font-size:14px; max-width:90vw; z-index:10; }
+.draft.superseded { opacity:.55; }
+.examples { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.examples button { background:#fff; color:var(--accent); border:1px solid var(--border); font-size:13px; padding:6px 10px; }
+button:focus-visible, a:focus-visible, textarea:focus-visible { outline:3px solid #f0c36d; outline-offset:2px; }
